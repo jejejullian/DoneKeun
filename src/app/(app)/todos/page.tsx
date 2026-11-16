@@ -21,27 +21,34 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
   const { older } = await searchParams;
   const isShowOlder = older === "1";
 
-  const todos = await prisma.todo.findMany({
-    where: {
-      userId: session.user.id,
-      OR: [
-        { status: { not: TodoStatus.DONE } },
-        {
-          status: TodoStatus.DONE,
-          ...(isShowOlder ? {} : { OR: [{ completedAt: { gte: cutoff } }, { completedAt: null }] }),
-        },
-      ],
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  const olderCount = await prisma.todo.count({
-    where: {
-      userId: session.user.id,
-      status: TodoStatus.DONE,
-      completedAt: { lt: cutoff },
-    },
-  });
+  const [todos, olderCount, doneCount] = await Promise.all([
+    prisma.todo.findMany({
+      where: {
+        userId: session.user.id,
+        OR: [
+          { status: { not: TodoStatus.DONE } },
+          {
+            status: TodoStatus.DONE,
+            ...(isShowOlder ? {} : { OR: [{ completedAt: { gte: cutoff } }, { completedAt: null }] }),
+          },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.todo.count({
+      where: {
+        userId: session.user.id,
+        status: TodoStatus.DONE,
+        completedAt: { lt: cutoff },
+      },
+    }),
+    prisma.todo.count({
+      where: {
+        userId: session.user.id,
+        status: TodoStatus.DONE,
+      },
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -50,7 +57,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <TodoDialog />
       </div>
 
-      {todos.length === 0 && olderCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} />}
+      {todos.length === 0 && olderCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} />}
     </div>
   );
 }

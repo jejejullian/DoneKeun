@@ -166,7 +166,7 @@ export async function updateTodo(data: z.input<typeof UpdateTodoSchema>) {
       };
     }
 
-     let completedAt: Date | null = null;
+    let completedAt: Date | null = null;
 
     if (status === TodoStatus.DONE) {
       completedAt = existing.status === TodoStatus.DONE ? existing.completedAt : new Date();
@@ -194,5 +194,21 @@ export async function updateTodo(data: z.input<typeof UpdateTodoSchema>) {
       success: false as const,
       message: "Failed to update todo.",
     };
+  }
+}
+
+export async function clearDoneTodos() {
+  const session = await getSession();
+
+  try {
+    const { count } = await prisma.todo.deleteMany({
+      where: { userId: session.user.id, status: TodoStatus.DONE },
+    });
+
+    revalidatePath("/todos");
+    return { success: true as const, count };
+  } catch (err) {
+    console.error("Failed to clear done todos", err);
+    return { success: false as const, message: "Failed to clear done todos." };
   }
 }
