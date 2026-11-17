@@ -33,3 +33,13 @@ export const UpdateStatusSchema = z.object({
 export const DeleteTodoSchema = z.object({
   id: z.cuid2(),
 });
+
+export const TodoSearchParamsSchema = z.object({
+  status: z.enum(["all", "todo", "in-progress", "done"]).catch("all"),
+  older: z
+    .string()
+    .transform((val) => val === "1")
+    .catch(false),
+});
+
+export type TodoSearchParams = z.infer<typeof TodoSearchParamsSchema>;
