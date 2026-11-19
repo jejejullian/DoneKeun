@@ -1,5 +1,5 @@
 import { TodoStatus } from "@/generated/prisma/enums";
-import { TodoSearchParams } from "./validations/todo";
+import type { TodoSearchParams } from "./validations/todo";
 
 export const STATUS_OPTIONS = [
   { value: TodoStatus.TODO, label: "To do", color: "bg-slate-400" },
@@ -12,7 +12,7 @@ export const NEXT_STATUS: Partial<Record<TodoStatus, { next: TodoStatus; label: 
   [TodoStatus.IN_PROGRESS]: { next: TodoStatus.DONE, label: "Done" },
 };
 
-export const STATUS_FORM_URL: Record<Exclude<TodoSearchParams["status"], "all">, TodoStatus> = {
+export const STATUS_FROM_URL: Record<Exclude<TodoSearchParams["status"], "all">, TodoStatus> = {
   todo: TodoStatus.TODO,
   "in-progress": TodoStatus.IN_PROGRESS,
   done: TodoStatus.DONE,
