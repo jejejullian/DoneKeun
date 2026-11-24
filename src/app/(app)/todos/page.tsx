@@ -38,7 +38,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
     statusFilter = { status: STATUS_FROM_URL[status] };
   }
 
-  const [todos, olderCount, doneCount] = await Promise.all([
+  const [todos, olderCount, doneCount, totalCount] = await Promise.all([
     prisma.todo.findMany({
       where: { ...statusFilter, userId: session.user.id },
       orderBy: { createdAt: "desc" },
@@ -56,6 +56,11 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         status: TodoStatus.DONE,
       },
     }),
+    prisma.todo.count({
+      where: {
+        userId: session.user.id,
+      },
+    }),
   ]);
 
   return (
@@ -65,7 +70,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <TodoDialog />
       </div>
 
-      {todos.length === 0 && olderCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} />}
+      {totalCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} />}
     </div>
   );
 }
