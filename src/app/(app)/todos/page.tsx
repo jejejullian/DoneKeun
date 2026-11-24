@@ -2,12 +2,15 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 import TodoDialog from "@/components/todos/TodoDialog";
 import TodoBoard from "@/components/todos/TodoBoard";
 import { TodoStatus } from "@/generated/prisma/enums";
 import { getDoneCutoff } from "@/lib/date";
+import { TodoSearchParamsSchema } from "@/lib/validations/todo";
+import { STATUS_FROM_URL } from "@/lib/todo-status";
 
-export default async function TodosPage({ searchParams }: { searchParams: Promise<{ older?: string }> }) {
+export default async function TodosPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -18,21 +21,26 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
 
   const cutoff = getDoneCutoff();
 
-  const { older } = await searchParams;
-  const isShowOlder = older === "1";
+  const parsed = TodoSearchParamsSchema.parse(await searchParams);
+  const { status, older: isShowOlder } = parsed;
+
+  const doneFilter: Prisma.TodoWhereInput = {
+    status: TodoStatus.DONE,
+    ...(isShowOlder ? {} : { OR: [{ completedAt: null }, { completedAt: { gte: cutoff } }] }),
+  };
+
+  let statusFilter: Prisma.TodoWhereInput;
+  if (status === "all") {
+    statusFilter = { OR: [{ status: { not: TodoStatus.DONE } }, doneFilter] };
+  } else if (status === "done") {
+    statusFilter = doneFilter;
+  } else {
+    statusFilter = { status: STATUS_FROM_URL[status] };
+  }
 
   const [todos, olderCount, doneCount] = await Promise.all([
     prisma.todo.findMany({
-      where: {
-        userId: session.user.id,
-        OR: [
-          { status: { not: TodoStatus.DONE } },
-          {
-            status: TodoStatus.DONE,
-            ...(isShowOlder ? {} : { OR: [{ completedAt: { gte: cutoff } }, { completedAt: null }] }),
-          },
-        ],
-      },
+      where: { ...statusFilter, userId: session.user.id },
       orderBy: { createdAt: "desc" },
     }),
     prisma.todo.count({
