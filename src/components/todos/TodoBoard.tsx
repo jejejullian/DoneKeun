@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { STATUS_OPTIONS } from "@/lib/todo-status";
+import { STATUS_FROM_URL, STATUS_OPTIONS } from "@/lib/todo-status";
 import type { Todo } from "@/generated/prisma/client";
+import type { TodoSearchParams } from "@/lib/validations/todo";
 import { TodoStatus } from "@/generated/prisma/enums";
 import TodoCard from "./TodoCard";
 import TodoClearButton from "./TodoClearButton";
@@ -10,12 +11,14 @@ type TodoBoardProps = {
   olderCount: number;
   showOlder: boolean;
   doneCount: number;
+  status: TodoSearchParams["status"];
 };
 
-export default function TodoBoard({ todos, olderCount, showOlder, doneCount }: TodoBoardProps) {
+export default function TodoBoard({ todos, olderCount, showOlder, doneCount, status }: TodoBoardProps) {
+  const visibleColumns = status === "all" ? STATUS_OPTIONS : STATUS_OPTIONS.filter((col) => col.value === STATUS_FROM_URL[status]);
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {STATUS_OPTIONS.map((col) => {
+      {visibleColumns.map((col) => {
         const items = todos.filter((t) => t.status === col.value);
 
         return (

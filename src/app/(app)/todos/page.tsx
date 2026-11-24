@@ -72,7 +72,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <TodoDialog />
       </div>
 
-      {totalCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} />}
+      {totalCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} />}
     </div>
   );
 }
