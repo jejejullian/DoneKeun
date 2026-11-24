@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import TodoDialog from "@/components/todos/TodoDialog";
 import TodoBoard from "@/components/todos/TodoBoard";
+import TodoTabs from "@/components/todos/TodoTabs";
 import { TodoStatus } from "@/generated/prisma/enums";
 import { getDoneCutoff } from "@/lib/date";
 import { TodoSearchParamsSchema } from "@/lib/validations/todo";
@@ -67,6 +68,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">My Todos</h1>
+        <TodoTabs status={status} />
         <TodoDialog />
       </div>
 
