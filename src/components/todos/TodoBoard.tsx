@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { STATUS_FROM_URL, STATUS_OPTIONS } from "@/lib/todo-status";
 import type { Todo } from "@/generated/prisma/client";
 import type { TodoSearchParams } from "@/lib/validations/todo";
@@ -14,10 +15,19 @@ type TodoBoardProps = {
   status: TodoSearchParams["status"];
 };
 
+function buildTodosHref(status: TodoSearchParams["status"], older: boolean) {
+  const params = new URLSearchParams();
+  if (status !== "all") params.set("status", status);
+  if (older) params.set('older', "1");
+  const query = params.toString();
+  return query ? `/todos?${query}` : "/todos";
+}
+
 export default function TodoBoard({ todos, olderCount, showOlder, doneCount, status }: TodoBoardProps) {
   const visibleColumns = status === "all" ? STATUS_OPTIONS : STATUS_OPTIONS.filter((col) => col.value === STATUS_FROM_URL[status]);
+  const isSingle = status !== "all";
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div className={cn("grid gap-6", isSingle ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-3")}>
       {visibleColumns.map((col) => {
         const items = todos.filter((t) => t.status === col.value);
 
@@ -34,11 +44,11 @@ export default function TodoBoard({ todos, olderCount, showOlder, doneCount, sta
 
                   {olderCount > 0 &&
                     (showOlder ? (
-                      <Link href="/todos" className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
+                      <Link href={buildTodosHref(status, false)} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
                         Hide older
                       </Link>
                     ) : (
-                      <Link href="/todos?older=1" className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
+                      <Link href={buildTodosHref(status, true)} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
                         Show older ({olderCount})
                       </Link>
                     ))}
@@ -49,7 +59,7 @@ export default function TodoBoard({ todos, olderCount, showOlder, doneCount, sta
             {items.length === 0 ? (
               <p className="text-sm text-muted-foreground">No todos</p>
             ) : (
-              <ul className="space-y-2">
+             <ul className={cn(isSingle ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2")}>
                 {items.map((todo) => (
                   <li key={todo.id}>
                     <TodoCard todo={todo} />
