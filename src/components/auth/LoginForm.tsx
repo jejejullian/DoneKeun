@@ -64,7 +64,7 @@ export default function LoginForm() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-sm rounded-2xl border">
         <CardHeader>
-          <CardTitle className="text-2xl text-center font-bold">Login</CardTitle>
+          <CardTitle className="text-2xl text-center font-bold">Sign In</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} noValidate>
