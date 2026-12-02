@@ -87,7 +87,7 @@ export default function ForgotPasswordForm() {
               <FieldGroup className="gap-4">
                 <Field data-invalid={!!fieldErrors.email}>
                   <FieldLabel htmlFor="forgot-password-email">Email</FieldLabel>
-                  <Input id="forgot-password-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required aria-invalid={!!fieldErrors.email} className="h-10" />
+                  <Input id="forgot-password-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required aria-invalid={!!fieldErrors.email} autoComplete="email" name="email" className="h-10" />
                   {fieldErrors.email?.[0] && <FieldError>{fieldErrors.email[0]}</FieldError>}
                 </Field>
 

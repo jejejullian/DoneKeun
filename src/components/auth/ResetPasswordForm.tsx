@@ -104,6 +104,8 @@ export default function ResetPasswordForm({ token, error: tokenError }: ResetPas
                     placeholder="Enter new password"
                     data-invalid={fieldErrors.password ? "" : undefined}
                     aria-invalid={fieldErrors.password ? "true" : "false"}
+                    autoComplete="new-password"
+                    name="password"
                     className="h-10 pr-10"
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer" aria-label={showPassword ? "Hide password" : "Show password"}>
@@ -125,6 +127,8 @@ export default function ResetPasswordForm({ token, error: tokenError }: ResetPas
                     placeholder="Confirm new password"
                     data-invalid={fieldErrors.confirmPassword ? "" : undefined}
                     aria-invalid={fieldErrors.confirmPassword ? "true" : "false"}
+                    autoComplete="new-password"
+                    name="confirmPassword"
                     className="h-10 pr-10"
                   />
                   <button

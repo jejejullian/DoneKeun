@@ -72,7 +72,7 @@ export default function LoginForm() {
               {/* Email */}
               <Field data-invalid={!!fieldErrors.email}>
                 <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                <Input id="login-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required aria-invalid={!!fieldErrors.email} className="h-10" />
+                <Input id="login-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required aria-invalid={!!fieldErrors.email} autoComplete="username" name="email" className="h-10" />
                 {fieldErrors.email?.[0] && <FieldError>{fieldErrors.email[0]}</FieldError>}
               </Field>
 
@@ -88,6 +88,8 @@ export default function LoginForm() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     aria-invalid={!!fieldErrors.password}
+                    autoComplete="current-password"
+                    name="password"
                     className="h-10 pr-10"
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer" aria-label={showPassword ? "Hide password" : "Show password"}>
