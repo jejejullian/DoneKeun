@@ -68,9 +68,10 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">My Todos</h1>
-        <TodoTabs status={status} />
         <TodoDialog />
       </div>
+      
+      <TodoTabs status={status} />
 
       {totalCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} />}
     </div>

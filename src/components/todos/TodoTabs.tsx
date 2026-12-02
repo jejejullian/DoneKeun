@@ -13,7 +13,7 @@ const TABS: { value: Status; label: string }[] = [
 
 export default function TodoTabs({ status }: { status: Status }) {
   return (
-    <nav aria-label="Filter todos by status" className="flex flex-wrap gap-1">
+    <nav aria-label="Filter todos by status" className="flex flex-wrap justify-center gap-1 ">
       {TABS.map((tab) => {
         const href = tab.value === "all" ? "/todos" : `/todos?status=${tab.value}`;
         const isActive = tab.value === status;
