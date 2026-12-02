@@ -25,12 +25,10 @@ const registerFields = z.object({
 
 export const registerBaseSchema = registerFields;
 
-export const registerSchema = registerFields
-  .extend({ confirmPassword: z.string() })
-  .refine((d) => d.password === d.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+export const registerSchema = registerFields.extend({ confirmPassword: z.string() }).refine((d) => d.password === d.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
 
 export const loginSchema = z.object({
   email: z.string().trim().pipe(z.email("Invalid email format")),
@@ -47,7 +45,13 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const resetPasswordSearchParamsSchema = z.object({
+  token: z.string().trim().min(1).optional().catch(undefined),
+  error: z.enum(["INVALID_TOKEN"]).optional().catch(undefined),
+});
+
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ResetPasswordSearchParams = z.infer<typeof resetPasswordSearchParamsSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type RegisterBaseInput = z.infer<typeof registerBaseSchema>;
