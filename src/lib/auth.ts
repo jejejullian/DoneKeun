@@ -2,9 +2,14 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import prisma from "./prisma";
-import { registerBaseSchema } from "./validations/auth";
+import { registerBaseSchema, passwordSchema } from "./validations/auth";
 import { sendResetPasswordEmail } from "./email";
-import { passwordSchema } from "./validations/auth";
+
+const PASSWORD_PATHS = [
+  "/reset-password",
+  "/change-password",
+  "/set-password",
+];
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "sqlite" }),
@@ -38,7 +43,7 @@ export const auth = betterAuth({
         };
       }
 
-      if (ctx.path === "/reset-password" && ctx.body.newPassword) {
+      if (PASSWORD_PATHS.includes(ctx.path) && ctx.body?.newPassword) {
         const result = passwordSchema.safeParse(ctx.body.newPassword);
         if (!result.success) {
           throw new APIError("BAD_REQUEST", {
