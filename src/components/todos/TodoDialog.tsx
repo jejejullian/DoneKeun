@@ -109,7 +109,7 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
         }
       />
 
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={handleSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit Todo" : "Add Todo"}</DialogTitle>
