@@ -10,6 +10,7 @@ import { TodoStatus } from "@/generated/prisma/enums";
 import { getDoneCutoff } from "@/lib/date";
 import { TodoSearchParamsSchema } from "@/lib/validations/todo";
 import { STATUS_FROM_URL } from "@/lib/todo-status";
+import { SORT_ORDER_BY } from "@/lib/todo-sort";
 
 export default async function TodosPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await auth.api.getSession({
@@ -23,7 +24,15 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
   const cutoff = getDoneCutoff();
 
   const parsed = TodoSearchParamsSchema.parse(await searchParams);
-  const { status, older: isShowOlder } = parsed;
+  const { status, older: isShowOlder, q, sort } = parsed;
+
+  const escapedQ = q.replace(/[\\%_]/g, "\\$&");
+
+  const searchFilter: Prisma.TodoWhereInput = escapedQ
+    ? {
+        OR: [{ title: { contains: escapedQ, mode: "insensitive" } }, { description: { contains: escapedQ, mode: "insensitive" } }],
+      }
+    : {};
 
   const doneFilter: Prisma.TodoWhereInput = {
     status: TodoStatus.DONE,
@@ -41,8 +50,8 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
 
   const [todos, olderCount, doneCount, totalCount] = await Promise.all([
     prisma.todo.findMany({
-      where: { ...statusFilter, userId: session.user.id },
-      orderBy: { createdAt: "desc" },
+      where: { AND: [statusFilter, searchFilter], userId: session.user.id },
+      orderBy: SORT_ORDER_BY[sort],
     }),
     prisma.todo.count({
       where: {
@@ -70,10 +79,16 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <h1 className="text-2xl font-bold">My Todos</h1>
         <TodoDialog />
       </div>
-      
+
       <TodoTabs status={status} />
 
-      {totalCount === 0 ? <p className="text-muted-foreground">No todos yet.</p> : <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} />}
+      {totalCount === 0 ? (
+        <p className="text-muted-foreground">No todos yet.</p>
+      ) : q && todos.length === 0 ? (
+        <p className="text-muted-foreground">{`No results for "${q}".`}</p>
+      ) : (
+        <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} />
+      )}
     </div>
   );
 }
