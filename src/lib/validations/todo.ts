@@ -3,6 +3,7 @@ import { TodoStatus } from "@/generated/prisma/enums";
 
 export const MAX_TITLE = 100;
 export const MAX_DESCRIPTION = 200;
+export const MAX_SEARCH = 100
 
 export const CreateTodoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(MAX_TITLE, `Title must be at most ${MAX_TITLE} characters`),
@@ -40,6 +41,8 @@ export const TodoSearchParamsSchema = z.object({
     .string()
     .transform((val) => val === "1")
     .catch(false),
+  sort: z.enum(['created-desc', 'created-asc', 'due-asc', 'due-desc']).catch('created-desc'),
+  q: z.string().trim().max(MAX_SEARCH).catch('')
 });
 
 export type TodoSearchParams = z.infer<typeof TodoSearchParamsSchema>;
