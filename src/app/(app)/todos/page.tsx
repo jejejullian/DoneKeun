@@ -80,14 +80,14 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <TodoDialog />
       </div>
 
-      <TodoTabs status={status} />
+      <TodoTabs status={status} sort={sort} q={qj} />
 
       {totalCount === 0 ? (
         <p className="text-muted-foreground">No todos yet.</p>
       ) : q && todos.length === 0 ? (
         <p className="text-muted-foreground">{`No results for "${q}".`}</p>
       ) : (
-        <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} />
+        <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} sort={sort} q={q}/>
       )}
     </div>
   );

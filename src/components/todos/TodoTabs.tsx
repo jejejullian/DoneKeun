@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { TodoSearchParams } from "@/lib/validations/todo";
+import { buildTodosHref } from "@/lib/todo-href";
 
 type Status = TodoSearchParams["status"];
 
@@ -11,11 +12,11 @@ const TABS: { value: Status; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-export default function TodoTabs({ status }: { status: Status }) {
+export default function TodoTabs({ status, sort, q }: { status: Status; sort: TodoSearchParams["sort"]; q: string }) {
   return (
     <nav aria-label="Filter todos by status" className="mx-auto flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-primary p-1">
       {TABS.map((tab) => {
-        const href = tab.value === "all" ? "/todos" : `/todos?status=${tab.value}`;
+        const href = buildTodosHref({ status: tab.value, older: false, sort, q });
         const isActive = tab.value === status;
 
         return (
