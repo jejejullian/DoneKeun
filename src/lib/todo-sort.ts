@@ -7,3 +7,10 @@ export const SORT_ORDER_BY: Record<TodoSearchParams["sort"], Prisma.TodoOrderByW
   "due-asc": [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
   "due-desc": [{ dueDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
 };
+
+export const SORT_OPTIONS: { value: TodoSearchParams["sort"]; label: string }[] = [
+  { value: "created-desc", label: "Newest" },
+  { value: "created-asc", label: "Oldest" },
+  { value: "due-asc", label: "Due date (earliest)" },
+  { value: "due-desc", label: "Due date (latest)" },
+];

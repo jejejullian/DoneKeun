@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import TodoDialog from "@/components/todos/TodoDialog";
 import TodoBoard from "@/components/todos/TodoBoard";
 import TodoTabs from "@/components/todos/TodoTabs";
+import TodoToolbar from "@/components/todos/TodoToolbar";
 import { TodoStatus } from "@/generated/prisma/enums";
 import { getDoneCutoff } from "@/lib/date";
 import { TodoSearchParamsSchema } from "@/lib/validations/todo";
@@ -82,12 +83,14 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
 
       <TodoTabs status={status} sort={sort} q={q} />
 
+      <TodoToolbar status={status} older={isShowOlder} sort={sort} q={q} />
+
       {totalCount === 0 ? (
         <p className="text-muted-foreground">No todos yet.</p>
       ) : q && todos.length === 0 ? (
         <p className="text-muted-foreground">{`No results for "${q}".`}</p>
       ) : (
-        <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} sort={sort} q={q}/>
+        <TodoBoard todos={todos} olderCount={olderCount} showOlder={isShowOlder} doneCount={doneCount} status={status} sort={sort} q={q} />
       )}
     </div>
   );
