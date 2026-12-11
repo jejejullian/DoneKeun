@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MAX_SEARCH, type TodoSearchParams } from "@/lib/validations/todo";
 import { buildTodosHref } from "@/lib/todo-href";
 import { SORT_OPTIONS } from "@/lib/todo-sort";
@@ -11,11 +11,19 @@ import { X } from "lucide-react";
 export default function TodoToolbar({ status, older, sort, q }: TodoSearchParams) {
   const router = useRouter();
   const [text, setText] = useState(q);
+  const lastSentRef = useRef(q);
+
+  useEffect(() => {
+    if (q === lastSentRef.current) return;
+    lastSentRef.current = q;
+    setText(q);
+  }, [q]);
 
   useEffect(() => {
     const value = text.trim();
     if (value === q) return;
     const id = setTimeout(() => {
+      lastSentRef.current = value;
       router.replace(buildTodosHref({ status, older, sort, q: value }));
     }, 300);
     return () => clearTimeout(id);
@@ -24,7 +32,7 @@ export default function TodoToolbar({ status, older, sort, q }: TodoSearchParams
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <div className="relative flex-1">
-        <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_SEARCH} placeholder="Search todos..." aria-label="Search todos" className="pr-9"/>
+        <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_SEARCH} placeholder="Search todos..." aria-label="Search todos" className="pr-9" />
         {text && (
           <button
             type="button"
