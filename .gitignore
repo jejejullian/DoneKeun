@@ -46,3 +46,5 @@ next-env.d.ts
 # database lokal (SQLite)
 *.db
 *.db-journal
+
+*.rar
