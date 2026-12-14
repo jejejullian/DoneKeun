@@ -22,7 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type TodoDialogProps = {
-  todo?: { id: string; title: string; description: string | null; status: TodoStatus; dueDate: string };
+  todo?: { id: string; title: string; description: string | null; status: TodoStatus; dueDate: string; tags: string[] };
 };
 
 export default function TodoDialog({ todo }: TodoDialogProps) {
@@ -33,6 +33,8 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
   const [description, setDescription] = useState(todo?.description ?? "");
   const [dueDate, setDueDate] = useState(todo?.dueDate ?? "");
   const [dueOpen, setDueOpen] = useState(false);
+  const [tags, setTags] = useState<string[]>(todo?.tags ?? []);
+  const [tagInput, setTagInput] = useState("");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(false);
@@ -43,6 +45,8 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
     setDueDate(todo?.dueDate ?? "");
     setDueOpen(false);
     setStatus(todo?.status ?? TodoStatus.TODO);
+    setTags(todo?.tags ?? []);
+    setTagInput("");
     setFieldErrors({});
     setError("");
   }
@@ -62,7 +66,7 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
     setError("");
     setFieldErrors({});
 
-    const parsed = CreateTodoSchema.safeParse({ title, status, description, dueDate });
+    const parsed = CreateTodoSchema.safeParse({ title, status, description, dueDate, tags });
     if (!parsed.success) {
       setFieldErrors(z.flattenError(parsed.error).fieldErrors);
       return;
@@ -70,7 +74,7 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
 
     setLoading(true);
     try {
-      const result = isEdit ? await updateTodo({ id: todo.id, title, status, description, dueDate }) : await createTodo({ title, status, description, dueDate });
+      const result = isEdit ? await updateTodo({ id: todo.id, title, status, description, dueDate, tags }) : await createTodo({ title, status, description, dueDate, tags });
 
       if (!result.success) {
         if (result.fieldErrors) setFieldErrors(result.fieldErrors);
