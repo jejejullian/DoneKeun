@@ -3,7 +3,17 @@ import { TodoStatus } from "@/generated/prisma/enums";
 
 export const MAX_TITLE = 100;
 export const MAX_DESCRIPTION = 200;
-export const MAX_SEARCH = 100
+export const MAX_SEARCH = 100;
+export const MAX_TAG_NAME = 20;
+export const MAX_TAGS_PER_TODO = 3;
+export const MAX_TAGS_PER_USER = 10;
+
+export const TagNameSchema = z.string().trim().toLowerCase().min(1, "Tag is required").max(MAX_TAG_NAME, `Tag name must be at most ${MAX_TAG_NAME}`);
+
+export const TagsSchema = z
+  .array(TagNameSchema)
+  .max(MAX_TAGS_PER_TODO, `You can add at most ${MAX_TAGS_PER_TODO} tags`)
+  .refine((tags) => new Set(tags).size === tags.length, "Duplicated tags are not allowed");
 
 export const CreateTodoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(MAX_TITLE, `Title must be at most ${MAX_TITLE} characters`),
@@ -20,6 +30,7 @@ export const CreateTodoSchema = z.object({
     .nullable()
     .optional()
     .transform((v) => (v === "" ? null : v)),
+  tags: TagsSchema.default([]),
 });
 
 export const UpdateTodoSchema = CreateTodoSchema.extend({
@@ -41,8 +52,8 @@ export const TodoSearchParamsSchema = z.object({
     .string()
     .transform((val) => val === "1")
     .catch(false),
-  sort: z.enum(['created-desc', 'created-asc', 'due-asc', 'due-desc']).catch('created-desc'),
-  q: z.string().trim().max(MAX_SEARCH).catch('')
+  sort: z.enum(["created-desc", "created-asc", "due-asc", "due-desc"]).catch("created-desc"),
+  q: z.string().trim().max(MAX_SEARCH).catch(""),
 });
 
 export type TodoSearchParams = z.infer<typeof TodoSearchParamsSchema>;
