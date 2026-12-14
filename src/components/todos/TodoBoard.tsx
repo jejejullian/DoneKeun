@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { STATUS_FROM_URL, STATUS_OPTIONS } from "@/lib/todo-status";
-import type { Todo } from "@/generated/prisma/client";
 import type { TodoSearchParams } from "@/lib/validations/todo";
 import { TodoStatus } from "@/generated/prisma/enums";
+import { TodoWithTags } from "@/lib/todo-types";
 import TodoCard from "./TodoCard";
 import TodoClearButton from "./TodoClearButton";
 import { buildTodosHref } from "@/lib/todo-href";
 
 type TodoBoardProps = {
-  todos: Todo[];
+  todos: TodoWithTags[];
   olderCount: number;
   showOlder: boolean;
   doneCount: number;

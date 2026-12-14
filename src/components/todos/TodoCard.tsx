@@ -1,5 +1,5 @@
-import type { Todo } from "@/generated/prisma/client";
 import TodoDialog from "./TodoDialog";
+import { TodoWithTags } from "@/lib/todo-types";
 import { formatDate, formatDateUTC, getDueState, toDateInputValue } from "@/lib/date";
 import type { DueState } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ const DUE_STYLES: Record<DueState, string> = {
   normal: "border-border bg-muted/20 text-muted-foreground",
 };
 
-export default function TodoCard({ todo }: { todo: Todo }) {
+export default function TodoCard({ todo }: { todo: TodoWithTags }) {
   const dueState = todo.dueDate ? getDueState(todo.dueDate, todo.status) : null;
 
   return (
@@ -33,6 +33,17 @@ export default function TodoCard({ todo }: { todo: Todo }) {
       {/* Deskripsi */}
       {todo.description && <p className="mt-2 line-clamp-2 wrap-anywhere whitespace-pre-line text-sm text-muted-foreground first-letter:uppercase">{todo.description}</p>}
 
+      {/* Tags */}
+      {todo.todoTag.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {todo.todoTag.map((tt) => (
+            <span key={tt.tagId} className="inline-flex items-center rounded-full border border-border bg-muted/20 px-2 text-sm text-muted-foreground">
+              {tt.tag.name}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Footer */}
       <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
         <span>{formatDate(todo.createdAt)}</span>
@@ -45,6 +56,7 @@ export default function TodoCard({ todo }: { todo: Todo }) {
               description: todo.description,
               status: todo.status,
               dueDate: todo.dueDate ? toDateInputValue(todo.dueDate) : "",
+              tags: todo.todoTag.map((tt) => tt.tag.name),
             }}
           />
           <TodoDeleteButton id={todo.id} title={todo.title} />

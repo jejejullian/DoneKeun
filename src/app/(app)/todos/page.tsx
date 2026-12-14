@@ -12,6 +12,7 @@ import { getDoneCutoff } from "@/lib/date";
 import { TodoSearchParamsSchema } from "@/lib/validations/todo";
 import { STATUS_FROM_URL } from "@/lib/todo-status";
 import { SORT_ORDER_BY } from "@/lib/todo-sort";
+import { todoInclude } from "@/lib/todo-types";
 
 export default async function TodosPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await auth.api.getSession({
@@ -53,6 +54,7 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
     prisma.todo.findMany({
       where: { AND: [statusFilter, searchFilter], userId: session.user.id },
       orderBy: SORT_ORDER_BY[sort],
+      include: todoInclude,
     }),
     prisma.todo.count({
       where: {
