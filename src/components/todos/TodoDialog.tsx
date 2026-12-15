@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, CalendarIcon, X, Pencil } from "lucide-react";
+import { Plus, CalendarIcon, X, Pencil, Filter } from "lucide-react";
 import z from "zod";
-import { CreateTodoSchema } from "@/lib/validations/todo";
+import { CreateTodoSchema, MAX_TAG_NAME, MAX_TAGS_PER_TODO } from "@/lib/validations/todo";
 import { TodoStatus } from "@/generated/prisma/enums";
 import { createTodo, updateTodo } from "@/app/(app)/todos/actions";
 import { STATUS_OPTIONS } from "@/lib/todo-status";
@@ -49,6 +49,22 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
     setTagInput("");
     setFieldErrors({});
     setError("");
+  }
+
+  function addTag() {
+    const name = tagInput.trim().toLowerCase();
+    if (!name) return;
+    if (tags.includes(name)) {
+      setTagInput("");
+      return;
+    }
+    if (tags.length >= MAX_TAGS_PER_TODO) return;
+    setTags([...tags, name]);
+    setTagInput("");
+  }
+
+  function removeTag(name: string) {
+    setTags(tags.filter((t) => t !== name));
   }
 
   function handleOpenChange(next: boolean, eventDetails?: { reason: string; cancel: () => void }) {
@@ -188,6 +204,33 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
                 {description.length}/{MAX_DESCRIPTION}
               </FieldDescription>
               {fieldErrors.description?.[0] && <FieldError>{fieldErrors.description[0]}</FieldError>}
+            </Field>
+
+            <Field data-invalid={!!fieldErrors.tags}>
+              <FieldLabel htmlFor="todo-tags">Tags</FieldLabel>
+
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {tags.map((name) => (
+                    <span key={name} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/20 pl-2 pr-1 text-sm">
+                      {name}
+                      <button type="button" aria-label={`Remove tag ${name}`} onClick={() => removeTag(name)}>
+                        <X className="size-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <Input id="todo-tags" value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => {
+                if(e.key === 'Enter') {
+                  e.preventDefault()
+                  addTag()
+                }
+              }} maxLength={MAX_TAG_NAME} disabled={tags.length >= MAX_TAGS_PER_TODO} placeholder="Type a tag and press Enter" className="h-10" />
+
+              <FieldDescription>{tags.length}/{MAX_TAGS_PER_TODO}</FieldDescription>
+              {fieldErrors.tags?.[0] && <FieldError>{fieldErrors.tags[0]}</FieldError>}
             </Field>
 
             {/* Global Error (dari server) */}
