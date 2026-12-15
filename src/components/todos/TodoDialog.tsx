@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, CalendarIcon, X, Pencil, Filter } from "lucide-react";
+import { Plus, CalendarIcon, X, Pencil } from "lucide-react";
 import z from "zod";
 import { CreateTodoSchema, MAX_TAG_NAME, MAX_TAGS_PER_TODO } from "@/lib/validations/todo";
 import { TodoStatus } from "@/generated/prisma/enums";
-import { createTodo, updateTodo } from "@/app/(app)/todos/actions";
+import { createTodo, updateTodo, getTags } from "@/app/(app)/todos/actions";
 import { STATUS_OPTIONS } from "@/lib/todo-status";
 import { MAX_DESCRIPTION } from "@/lib/validations/todo";
 import { formatDateUTC, toInputDateString, fromInputDateString, toUTCDateFromInput } from "@/lib/date";
@@ -35,6 +35,7 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
   const [dueOpen, setDueOpen] = useState(false);
   const [tags, setTags] = useState<string[]>(todo?.tags ?? []);
   const [tagInput, setTagInput] = useState("");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(false);
@@ -63,6 +64,11 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
     setTagInput("");
   }
 
+  function selectTag(name: string) {
+    if (tags.includes(name) || tags.length >= MAX_TAGS_PER_TODO) return;
+    setTags([...tags, name]);
+  }
+
   function removeTag(name: string) {
     setTags(tags.filter((t) => t !== name));
   }
@@ -73,7 +79,12 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
       return;
     }
     setOpen(next);
-    if (next) resetForm();
+    if (next) {
+      resetForm();
+      getTags()
+        .then(setSuggestions)
+        .catch(() => setSuggestions([]));
+    }
   }
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -112,6 +123,8 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
       setLoading(false);
     }
   }
+
+  const available = suggestions.filter((s) => !tags.includes(s) && s.includes(tagInput.trim().toLowerCase()));
 
   return (
     <Dialog disablePointerDismissal open={open} onOpenChange={handleOpenChange}>
@@ -212,24 +225,45 @@ export default function TodoDialog({ todo }: TodoDialogProps) {
               {tags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {tags.map((name) => (
-                    <span key={name} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/20 pl-2 pr-1 text-sm">
+                    <span key={name} className="select-none inline-flex items-center gap-1 rounded-full border border-border bg-muted/20 hover:bg-muted pl-2 pr-1 text-sm">
                       {name}
                       <button type="button" aria-label={`Remove tag ${name}`} onClick={() => removeTag(name)}>
-                        <X className="size-3" />
+                        <X className="size-3 cursor-pointer" />
                       </button>
                     </span>
                   ))}
                 </div>
               )}
 
-              <Input id="todo-tags" value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => {
-                if(e.key === 'Enter') {
-                  e.preventDefault()
-                  addTag()
-                }
-              }} maxLength={MAX_TAG_NAME} disabled={tags.length >= MAX_TAGS_PER_TODO} placeholder="Type a tag and press Enter" className="h-10" />
+              <Input
+                id="todo-tags"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTag();
+                  }
+                }}
+                maxLength={MAX_TAG_NAME}
+                disabled={tags.length >= MAX_TAGS_PER_TODO}
+                placeholder="Type a tag and press Enter"
+                className="h-10"
+              />
 
-              <FieldDescription>{tags.length}/{MAX_TAGS_PER_TODO}</FieldDescription>
+              {tags.length < MAX_TAGS_PER_TODO && available.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {available.map((name) => (
+                    <button type="button" key={name} onClick={() => selectTag(name)} className="inline-flex cursor-pointer items-center rounded-full border border-dashed border-border px-2 text-sm text-muted-foreground hover:bg-muted/30">
+                      + {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <FieldDescription>
+                {tags.length}/{MAX_TAGS_PER_TODO}
+              </FieldDescription>
               {fieldErrors.tags?.[0] && <FieldError>{fieldErrors.tags[0]}</FieldError>}
             </Field>
 

@@ -136,7 +136,7 @@ export async function deleteTodo(data: z.input<typeof DeleteTodoSchema>) {
     if (deleteCount === 0) {
       return { success: false as const, message: "Todo not found" };
     }
-    
+
     revalidatePath("/todos");
     return { success: true as const };
   } catch (err) {
@@ -224,10 +224,9 @@ export async function clearDoneTodos() {
       const { count } = await tx.todo.deleteMany({
         where: { userId: session.user.id, status: TodoStatus.DONE },
       });
-      await deleteOrphanTags(tx, session.user.id)
-      return count
-
-    })
+      await deleteOrphanTags(tx, session.user.id);
+      return count;
+    });
 
     revalidatePath("/todos");
     return { success: true as const, count };
@@ -235,4 +234,20 @@ export async function clearDoneTodos() {
     console.error("Failed to clear done todos", err);
     return { success: false as const, message: "Failed to clear done todos." };
   }
+}
+
+export async function getTags() {
+  const session = await getSession();
+
+  const tags = await prisma.tag.findMany({
+    where: {
+      userId: session.user.id,
+    },
+    orderBy: {
+      name: "asc",
+    },
+    select: { name: true },
+  });
+
+  return tags.map((t) => t.name)
 }
