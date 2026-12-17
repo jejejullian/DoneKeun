@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Input } from "../ui/input";
 import { X } from "lucide-react";
 
-export default function TodoToolbar({ status, older, sort, q }: TodoSearchParams) {
+export default function TodoToolbar({ status, older, sort, q, tag }: TodoSearchParams) {
   const router = useRouter();
   const [text, setText] = useState(q);
   const lastSentRef = useRef(q);
@@ -24,10 +24,10 @@ export default function TodoToolbar({ status, older, sort, q }: TodoSearchParams
     if (value === q) return;
     const id = setTimeout(() => {
       lastSentRef.current = value;
-      router.replace(buildTodosHref({ status, older, sort, q: value }));
+      router.replace(buildTodosHref({ status, older, sort, q: value, tag }));
     }, 300);
     return () => clearTimeout(id);
-  }, [text, q, status, older, sort, router]);
+  }, [text, q, status, older, sort, tag, router]);
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -48,7 +48,7 @@ export default function TodoToolbar({ status, older, sort, q }: TodoSearchParams
         items={SORT_OPTIONS}
         value={sort}
         onValueChange={(v) => {
-          if (v) router.replace(buildTodosHref({ status, older, sort: v as TodoSearchParams["sort"], q }));
+          if (v) router.replace(buildTodosHref({ status, older, sort: v as TodoSearchParams["sort"], q, tag }));
         }}
       >
         <SelectTrigger aria-label="Sort todos" className="w-full sm:w-52">

@@ -12,11 +12,11 @@ const TABS: { value: Status; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-export default function TodoTabs({ status, sort, q }: { status: Status; sort: TodoSearchParams["sort"]; q: string }) {
+export default function TodoTabs({ status, sort, q, tag }: { status: Status; sort: TodoSearchParams["sort"]; q: string; tag: string }) {
   return (
     <nav aria-label="Filter todos by status" className="mx-auto flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-primary p-1">
       {TABS.map((tab) => {
-        const href = buildTodosHref({ status: tab.value, older: false, sort, q });
+        const href = buildTodosHref({ status: tab.value, older: false, sort, q, tag });
         const isActive = tab.value === status;
 
         return (

@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import TodoStatusButton from "./TodoStatusButton";
 import TodoDeleteButton from "./TodoDeleteButton";
+import Link from "next/link";
+import { buildTodosHref } from "@/lib/todo-href";
 
 const DUE_STYLES: Record<DueState, string> = {
   overdue: "border-destructive bg-destructive/20 text-red-800 dark:text-destructive",
@@ -37,9 +39,13 @@ export default function TodoCard({ todo }: { todo: TodoWithTags }) {
       {todo.todoTag.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {todo.todoTag.map((tt) => (
-            <span key={tt.tagId} className="inline-flex items-center rounded-full border border-border bg-muted/20 px-2 text-sm text-muted-foreground">
+            <Link
+              key={tt.tagId}
+              href={buildTodosHref({ status: "all", older: false, sort: "created-desc", q: "", tag: tt.tag.name })}
+              className="inline-flex items-center rounded-full border border-border bg-muted/20 hover:bg-muted px-2 text-sm text-muted-foreground"
+            >
               {tt.tag.name}
-            </span>
+            </Link>
           ))}
         </div>
       )}

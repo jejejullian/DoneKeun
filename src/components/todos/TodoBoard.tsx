@@ -16,9 +16,10 @@ type TodoBoardProps = {
   status: TodoSearchParams["status"];
   sort: TodoSearchParams["sort"];
   q: string;
+  tag: string
 };
 
-export default function TodoBoard({ todos, olderCount, showOlder, doneCount, status, sort, q }: TodoBoardProps) {
+export default function TodoBoard({ todos, olderCount, showOlder, doneCount, status, sort, q, tag }: TodoBoardProps) {
   const visibleColumns = status === "all" ? STATUS_OPTIONS : STATUS_OPTIONS.filter((col) => col.value === STATUS_FROM_URL[status]);
   const isSingle = status !== "all";
   return (
@@ -39,11 +40,11 @@ export default function TodoBoard({ todos, olderCount, showOlder, doneCount, sta
 
                   {olderCount > 0 &&
                     (showOlder ? (
-                      <Link href={buildTodosHref({ status, older: false, sort, q })} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
+                      <Link href={buildTodosHref({ status, older: false, sort, q, tag })} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
                         Hide older
                       </Link>
                     ) : (
-                      <Link href={buildTodosHref({ status, older: true, sort, q })} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
+                      <Link href={buildTodosHref({ status, older: true, sort, q, tag })} className="text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline">
                         Show older ({olderCount})
                       </Link>
                     ))}

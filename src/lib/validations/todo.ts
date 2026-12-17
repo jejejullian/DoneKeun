@@ -54,6 +54,7 @@ export const TodoSearchParamsSchema = z.object({
     .catch(false),
   sort: z.enum(["created-desc", "created-asc", "due-asc", "due-desc"]).catch("created-desc"),
   q: z.string().trim().max(MAX_SEARCH).catch(""),
+  tag: z.string().trim().toLowerCase().max(MAX_TAG_NAME).catch('')
 });
 
 export type TodoSearchParams = z.infer<typeof TodoSearchParamsSchema>;
