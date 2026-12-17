@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { CreateTodoSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema } from "@/lib/validations/todo";
+import { CreateTodoSchema, DeleteTagSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema } from "@/lib/validations/todo";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { toUTCDateFromInput } from "@/lib/date";
@@ -249,5 +249,35 @@ export async function getTags() {
     select: { name: true },
   });
 
-  return tags.map((t) => t.name)
+  return tags.map((t) => t.name);
+}
+
+export async function deleteTag(data: z.input<typeof DeleteTagSchema>) {
+  const session = await getSession();
+  const parsed = DeleteTagSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false as const,
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+    };
+  }
+
+  try {
+    const { count } = await prisma.tag.deleteMany({
+      where: {
+        userId: session.user.id,
+        name: parsed.data.name,
+      },
+    });
+
+    if (count === 0) {
+      return { success: false as const, message: "Tag not found" };
+    }
+
+    revalidatePath("/todos");
+    return { success: true as const };
+  } catch (err) {
+    console.error("Failed delete tag", err);
+    return { success: false as const, message: "Failed to delete tag." };
+  }
 }

@@ -15,6 +15,10 @@ export const TagsSchema = z
   .max(MAX_TAGS_PER_TODO, `You can add at most ${MAX_TAGS_PER_TODO} tags`)
   .refine((tags) => new Set(tags).size === tags.length, "Duplicated tags are not allowed");
 
+  export const DeleteTagSchema = z.object({
+    name: TagNameSchema
+  })
+
 export const CreateTodoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(MAX_TITLE, `Title must be at most ${MAX_TITLE} characters`),
   description: z

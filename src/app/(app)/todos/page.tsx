@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import prisma from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import TodoDialog from "@/components/todos/TodoDialog";
@@ -13,8 +14,8 @@ import { TodoSearchParamsSchema } from "@/lib/validations/todo";
 import { STATUS_FROM_URL } from "@/lib/todo-status";
 import { SORT_ORDER_BY } from "@/lib/todo-sort";
 import { todoInclude } from "@/lib/todo-types";
-import Link from "next/link";
 import { buildTodosHref } from "@/lib/todo-href";
+import TagDeleteButton from "@/components/todos/TagDeleteButton";
 import { X } from "lucide-react";
 
 export default async function TodosPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -81,6 +82,8 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
     }),
   ]);
 
+  const clearTagHref = buildTodosHref({ status, older: isShowOlder, sort, q, tag: "" });
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -96,13 +99,14 @@ export default async function TodosPage({ searchParams }: { searchParams: Promis
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Filtered by tag:</span>
           <Link
-            href={buildTodosHref({ status, older: isShowOlder, sort, q, tag: "" })}
+            href={clearTagHref}
             aria-label={`Remove tag filter ${tag}`}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/20 pl-2 pr-1 hover:bg-muted"
           >
             {tag}
             <X className="size-3" />
           </Link>
+          <TagDeleteButton name={tag} afterHref={clearTagHref} />
         </div>
       )}
 
