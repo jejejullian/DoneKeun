@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DoneKeun - Offline</title>
+  <style>
+    :root {
+      --bg-color: #f7f6ff;
+      --text-color: #202030;
+      --primary-color: #4737ff;
+      --card-bg: #ffffff;
+      --primary-fg: #ffffff;
+      --radius: 0.625rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #101018;
+        --text-color: #f7f6ff;
+        --card-bg: #181826;
+      }
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .offline-container {
+      max-width: 400px;
+      padding: 32px;
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin-bottom: 24px;
+      line-height: 1.0;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: var(--primary-fg);
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-container">
+    <h1>DoneKeun</h1>
+    <p>You are currently offline. Please check your internet connection.</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+</body>
+</html>
