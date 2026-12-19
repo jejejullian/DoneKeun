@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     default: "DoneKeun",
     template: "%s | DoneKeun",
   },
-  description: "Aplikasi todo untuk mencatat dan menyelesaikan tugasmu.",
+  description: "A to-do app to track and complete your tasks.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
