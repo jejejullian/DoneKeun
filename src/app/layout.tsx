@@ -3,6 +3,7 @@ import { Geist, Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const brand = Outfit({
   variable: "--font-outfit",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
+          <ServiceWorkerRegister />
         </ThemeProvider>
         <Toaster />
       </body>
