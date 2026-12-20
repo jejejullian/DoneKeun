@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Eye, EyeOff } from "lucide-react";
@@ -10,8 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { registerSchema } from "@/lib/validations/auth";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import z from "zod";
 import Link from "next/link";
+
+const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -21,6 +24,8 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [name, setName] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -37,6 +42,11 @@ export default function RegisterForm() {
       return;
     }
 
+    if (!captchaToken) {
+      setError("Please wait for the security check to finish.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -48,12 +58,17 @@ export default function RegisterForm() {
           callbackURL: "/todos",
         },
         {
+          headers: {
+            "x-captcha-response": captchaToken,
+          },
           onSuccess: () => {
             router.push("/todos");
           },
           onError: (ctx) => {
             setError(ctx.error.message);
             setLoading(false);
+            setCaptchaToken(null);
+            turnstileRef.current?.reset();
           },
         },
       );
@@ -61,6 +76,8 @@ export default function RegisterForm() {
       console.error("Registration failed:", err);
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);
+      setCaptchaToken(null);
+      turnstileRef.current?.reset();
     }
   };
 
@@ -76,7 +93,19 @@ export default function RegisterForm() {
               {/* Username */}
               <Field data-invalid={!!fieldErrors.name}>
                 <FieldLabel htmlFor="register-username">Username</FieldLabel>
-                <Input id="register-username" type="text" value={name} onChange={(e) => setName(e.target.value)} required autoFocus aria-invalid={!!fieldErrors.name} autoComplete="username" name="name" className="h-10" />
+                <Input
+                  id="register-username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  autoFocus
+                  aria-invalid={!!fieldErrors.name}
+                  autoComplete="username"
+                  name="name"
+                  className="h-10"
+                />
                 {fieldErrors.name?.[0] && <FieldError>{fieldErrors.name[0]}</FieldError>}
               </Field>
 
@@ -149,10 +178,18 @@ export default function RegisterForm() {
                 {fieldErrors.confirmPassword?.[0] && <FieldError>{fieldErrors.confirmPassword[0]}</FieldError>}
               </Field>
 
+              {turnstileSiteKey ? (
+                <div className="flex justify-center items-center">
+                  <Turnstile ref={turnstileRef} siteKey={turnstileSiteKey} onSuccess={(token) => setCaptchaToken(token)} onExpire={() => setCaptchaToken(null)} onError={() => setCaptchaToken(null)} />
+                </div>
+              ) : (
+                <p>Captcha is not configured</p>
+              )}
+
               {/* Global Error (dari server) */}
               {error && <FieldError>{error}</FieldError>}
 
-              <Button type="submit" disabled={loading} className="w-full h-10 cursor-pointer rounded-2xl">
+              <Button type="submit" disabled={loading || !captchaToken} className="w-full h-10 cursor-pointer rounded-2xl">
                 {loading ? (
                   <div className="flex items-center gap-2">
                     <Spinner />

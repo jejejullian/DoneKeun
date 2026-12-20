@@ -4,12 +4,15 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import prisma from "./prisma";
 import { registerBaseSchema, passwordSchema } from "./validations/auth";
 import { sendResetPasswordEmail } from "./email";
+import { captcha } from "better-auth/plugins";
 
-const PASSWORD_PATHS = [
-  "/reset-password",
-  "/change-password",
-  "/set-password",
-];
+const PASSWORD_PATHS = ["/reset-password", "/change-password", "/set-password"];
+
+const turnstileSecretKey = process.env.TURNSTILE_SECRET_KEY;
+
+if (!turnstileSecretKey) {
+  throw new Error("Missing required environment variable: TURNSTILE_SECRET_KEY. Set it before starting the server.");
+}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -53,4 +56,11 @@ export const auth = betterAuth({
       }
     }),
   },
+  plugins: [
+    captcha({
+      provider: "cloudflare-turnstile",
+      secretKey: turnstileSecretKey,
+      endpoints: ["/sign-up/email", "/request-password-reset"],
+    }),
+  ],
 });

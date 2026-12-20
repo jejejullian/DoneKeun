@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
@@ -8,13 +8,18 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import z from "zod";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
 
+const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -30,6 +35,11 @@ export default function ForgotPasswordForm() {
       return;
     }
 
+    if (!captchaToken) {
+      setError("Please wait for the security check to finish.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -39,17 +49,24 @@ export default function ForgotPasswordForm() {
           redirectTo: "/reset-password",
         },
         {
+          headers: {
+            "x-captcha-response": captchaToken,
+          },
           onSuccess: () => {
             setSent(true);
           },
           onError: (ctx) => {
             setError(ctx.error.message);
+            setCaptchaToken(null);
+            turnstileRef.current?.reset();
           },
         },
       );
     } catch (err) {
       console.error("Forgot password failed", err);
       setError("An unexpected error occurred. Please try again.");
+      setCaptchaToken(null);
+      turnstileRef.current?.reset();
     } finally {
       setLoading(false);
     }
@@ -87,14 +104,33 @@ export default function ForgotPasswordForm() {
               <FieldGroup className="gap-4">
                 <Field data-invalid={!!fieldErrors.email}>
                   <FieldLabel htmlFor="forgot-password-email">Email</FieldLabel>
-                  <Input id="forgot-password-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required aria-invalid={!!fieldErrors.email} autoComplete="email" name="email" className="h-10" />
+                  <Input
+                    id="forgot-password-email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    aria-invalid={!!fieldErrors.email}
+                    autoComplete="email"
+                    name="email"
+                    className="h-10"
+                  />
                   {fieldErrors.email?.[0] && <FieldError>{fieldErrors.email[0]}</FieldError>}
                 </Field>
+
+                {turnstileSiteKey ? (
+                  <div className="flex justify-center items-center">
+                    <Turnstile ref={turnstileRef} siteKey={turnstileSiteKey} onSuccess={(token) => setCaptchaToken(token)} onExpire={() => setCaptchaToken(null)} onError={() => setCaptchaToken(null)} />
+                  </div>
+                ) : (
+                  <p>Captcha is not configured</p>
+                )}
 
                 {error && <FieldError>{error}</FieldError>}
 
                 {/* Submit */}
-                <Button type="submit" disabled={loading} className="w-full h-10 cursor-pointer rounded-2xl">
+                <Button type="submit" disabled={loading || !captchaToken} className="w-full h-10 cursor-pointer rounded-2xl">
                   {loading ? (
                     <div className="flex items-center gap-2">
                       <Spinner />
