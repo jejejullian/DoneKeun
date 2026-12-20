@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { CreateTodoSchema, DeleteTagSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema } from "@/lib/validations/todo";
+import { CreateTodoSchema, DeleteTagSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema, MAX_TODOS_PER_USER } from "@/lib/validations/todo";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { toUTCDateFromInput } from "@/lib/date";
@@ -35,6 +35,13 @@ export async function createTodo(data: z.input<typeof CreateTodoSchema>) {
     };
   }
 
+  const todoCount = await prisma.todo.count({ where: { userId: session.user.id } });
+  if (todoCount >= MAX_TODOS_PER_USER) {
+    return {
+      success: false as const,
+      message: `You can have at most ${MAX_TODOS_PER_USER} todos.`,
+    };
+  }
   const completedAt = parsed.data.status === TodoStatus.DONE ? new Date() : null;
 
   const dueDate = toUTCDateFromInput(parsed.data.dueDate);

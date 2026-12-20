@@ -7,6 +7,7 @@ export const MAX_SEARCH = 100;
 export const MAX_TAG_NAME = 20;
 export const MAX_TAGS_PER_TODO = 3;
 export const MAX_TAGS_PER_USER = 10;
+export const MAX_TODOS_PER_USER = 100;
 
 export const TagNameSchema = z.string().trim().toLowerCase().min(1, "Tag is required").max(MAX_TAG_NAME, `Tag name must be at most ${MAX_TAG_NAME}`);
 
@@ -15,9 +16,9 @@ export const TagsSchema = z
   .max(MAX_TAGS_PER_TODO, `You can add at most ${MAX_TAGS_PER_TODO} tags`)
   .refine((tags) => new Set(tags).size === tags.length, "Duplicated tags are not allowed");
 
-  export const DeleteTagSchema = z.object({
-    name: TagNameSchema
-  })
+export const DeleteTagSchema = z.object({
+  name: TagNameSchema,
+});
 
 export const CreateTodoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(MAX_TITLE, `Title must be at most ${MAX_TITLE} characters`),
@@ -58,7 +59,7 @@ export const TodoSearchParamsSchema = z.object({
     .catch(false),
   sort: z.enum(["created-desc", "created-asc", "due-asc", "due-desc"]).catch("created-desc"),
   q: z.string().trim().max(MAX_SEARCH).catch(""),
-  tag: z.string().trim().toLowerCase().max(MAX_TAG_NAME).catch('')
+  tag: z.string().trim().toLowerCase().max(MAX_TAG_NAME).catch(""),
 });
 
 export type TodoSearchParams = z.infer<typeof TodoSearchParamsSchema>;
