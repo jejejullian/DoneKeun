@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { after } from "next/server";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import prisma from "./prisma";
 import { registerBaseSchema, passwordSchema } from "./validations/auth";
@@ -23,10 +24,11 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
 
     sendResetPassword: async (ctx) => {
-      void sendResetPasswordEmail({
+      sendResetPasswordEmail({
         email: ctx.user.email,
         url: ctx.url,
       });
+      return;
     },
   },
   hooks: {
@@ -63,4 +65,9 @@ export const auth = betterAuth({
       endpoints: ["/sign-up/email", "/request-password-reset"],
     }),
   ],
+  advanced: {
+    backgroundTasks: {
+      handler: (promise) => after(promise),
+    },
+  },
 });
