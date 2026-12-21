@@ -1,6 +1,11 @@
 import { Resend } from "resend";
 
-const fromEmail = process.env.EMAIL_FROM || "Todo App <noreply@send.jobtracker.my.id>";
+const rawFromEmail = process.env.EMAIL_FROM;
+if (!rawFromEmail) {
+  throw new Error("Missing required environment variable: EMAIL_FROM. Set it before starting the server.");
+}
+
+const fromEmail: string = rawFromEmail;
 
 export async function sendResetPasswordEmail({ email, url }: { email: string; url: string }) {
   try {
