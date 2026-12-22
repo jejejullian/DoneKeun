@@ -15,6 +15,8 @@ if (!turnstileSecretKey) {
   throw new Error("Missing required environment variable: TURNSTILE_SECRET_KEY. Set it before starting the server.");
 }
 
+const demoEmail = process.env.DEMO_USER_EMAIL?.toLowerCase();
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
@@ -24,11 +26,14 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
 
     sendResetPassword: async (ctx) => {
-      sendResetPasswordEmail({
+      if (demoEmail && ctx.user.email.toLowerCase() === demoEmail) {
+        return;
+      }
+
+      await sendResetPasswordEmail({
         email: ctx.user.email,
         url: ctx.url,
       });
-      return;
     },
   },
   hooks: {
