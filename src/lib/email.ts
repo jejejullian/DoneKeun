@@ -19,7 +19,7 @@ export async function sendResetPasswordEmail({ email, url }: { email: string; ur
           <h2>Reset Password</h2>
           <p>You received this email because a password reset was requested for your account.</p>
           <p>Click the button below to choose a new password:</p>
-          <a href="${url}" style="background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="${url}" style="background-color: #4737ff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Reset Password
           </a>
           <p>If you didn't request this, please ignore this email.</p>
