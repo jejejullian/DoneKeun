@@ -6,6 +6,7 @@ import prisma from "./prisma";
 import { registerBaseSchema, passwordSchema } from "./validations/auth";
 import { sendResetPasswordEmail } from "./email";
 import { captcha } from "better-auth/plugins";
+import { isDemoEmail } from "./demo";
 
 const PASSWORD_PATHS = ["/reset-password", "/change-password", "/set-password"];
 
@@ -14,8 +15,6 @@ const turnstileSecretKey = process.env.TURNSTILE_SECRET_KEY;
 if (!turnstileSecretKey) {
   throw new Error("Missing required environment variable: TURNSTILE_SECRET_KEY. Set it before starting the server.");
 }
-
-const demoEmail = process.env.DEMO_USER_EMAIL?.toLowerCase();
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -26,7 +25,7 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
 
     sendResetPassword: async (ctx) => {
-      if (demoEmail && ctx.user.email.toLowerCase() === demoEmail) {
+      if (isDemoEmail(ctx.user.email)) {
         return;
       }
 

@@ -8,6 +8,7 @@ export const MAX_TAG_NAME = 20;
 export const MAX_TAGS_PER_TODO = 3;
 export const MAX_TAGS_PER_USER = 10;
 export const MAX_TODOS_PER_USER = 100;
+export const MAX_TODOS_DEMO =5;
 
 export const TagNameSchema = z.string().trim().toLowerCase().min(1, "Tag is required").max(MAX_TAG_NAME, `Tag name must be at most ${MAX_TAG_NAME}`);
 

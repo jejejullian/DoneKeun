@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { CreateTodoSchema, DeleteTagSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema, MAX_TODOS_PER_USER } from "@/lib/validations/todo";
+import { CreateTodoSchema, DeleteTagSchema, DeleteTodoSchema, UpdateStatusSchema, UpdateTodoSchema, MAX_TODOS_PER_USER, MAX_TODOS_DEMO } from "@/lib/validations/todo";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { toUTCDateFromInput } from "@/lib/date";
@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import { TodoStatus } from "@/generated/prisma/enums";
 import { deleteOrphanTags, setTodoTags, TagLimitError } from "@/lib/tags";
 import z from "zod";
+import { isDemoEmail } from "@/lib/demo";
 
 async function getSession() {
   const session = await auth.api.getSession({
@@ -35,11 +36,13 @@ export async function createTodo(data: z.input<typeof CreateTodoSchema>) {
     };
   }
 
+  const limit = isDemoEmail(session.user.email) ? MAX_TODOS_DEMO : MAX_TODOS_PER_USER
+
   const todoCount = await prisma.todo.count({ where: { userId: session.user.id } });
-  if (todoCount >= MAX_TODOS_PER_USER) {
+  if (todoCount >= limit) {
     return {
       success: false as const,
-      message: `You can have at most ${MAX_TODOS_PER_USER} todos.`,
+      message: `You can have at most ${limit} todos.`,
     };
   }
   const completedAt = parsed.data.status === TodoStatus.DONE ? new Date() : null;
