@@ -10,6 +10,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { loginSchema } from "@/lib/validations/auth";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 import z from "zod";
 import Link from "next/link";
 
@@ -48,7 +49,7 @@ export default function LoginForm() {
             router.push("/todos");
           },
           onError: (ctx) => {
-            setError(ctx.error.message);
+            setError(getAuthErrorMessage(ctx));
             setLoading(false);
           },
         },

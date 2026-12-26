@@ -9,6 +9,7 @@ import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 import z from "zod";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
@@ -56,7 +57,7 @@ export default function ForgotPasswordForm() {
             setSent(true);
           },
           onError: (ctx) => {
-            setError(ctx.error.message);
+            setError(getAuthErrorMessage(ctx));
             setCaptchaToken(null);
             turnstileRef.current?.reset();
           },

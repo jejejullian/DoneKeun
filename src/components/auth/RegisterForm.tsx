@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { registerSchema } from "@/lib/validations/auth";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 import z from "zod";
 import Link from "next/link";
 
@@ -65,7 +66,7 @@ export default function RegisterForm() {
             router.push("/todos");
           },
           onError: (ctx) => {
-            setError(ctx.error.message);
+            setError(getAuthErrorMessage(ctx));
             setLoading(false);
             setCaptchaToken(null);
             turnstileRef.current?.reset();
