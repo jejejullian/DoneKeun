@@ -69,6 +69,9 @@ export const auth = betterAuth({
       endpoints: ["/sign-up/email", "/request-password-reset"],
     }),
   ],
+  rateLimit: {
+    storage: "database",
+  },
   advanced: {
     backgroundTasks: {
       handler: (promise) => after(promise),
